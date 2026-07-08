@@ -114,20 +114,6 @@
   }
   input::placeholder, textarea::placeholder{ color: #B8A794; font-style: italic; }
 
-  .rsvp-group{ display:flex; gap:8px; flex-wrap:wrap; }
-  .rsvp-btn{
-    flex:1; min-width:104px; padding:10px 10px; text-align:center;
-    border: 1px solid var(--line); border-radius:12px; background:#FFFFFF;
-    font-family:'EB Garamond', serif; font-size: 13.5px; color: var(--ink);
-    cursor:pointer; transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
-  }
-  .rsvp-btn:hover{ border-color: var(--gold); }
-  .rsvp-btn.active{ background: var(--sage); border-color: var(--sage); color: var(--cream); }
-
-  .field-err{
-    display:none; font-size: 12px; color: var(--rose-deep); margin: 7px 2px 0;
-  }
-
   button.submit{
     width:100%; padding: 15px 18px; border: 1px solid var(--gold);
     border-radius: 999px; background: var(--sage); color: var(--cream);
@@ -219,21 +205,6 @@
           <textarea id="message" maxlength="500" placeholder="Escribile tu saludo a Estercita..." required></textarea>
         </div>
 
-        <div class="field">
-          <label>¿Vas a poder venir?</label>
-          <div class="rsvp-group" id="rsvpGroup">
-            <button type="button" class="rsvp-btn" data-value="Sí, ahí estaré">Sí, ahí estaré</button>
-            <button type="button" class="rsvp-btn" data-value="Todavía no sé">Todavía no sé</button>
-            <button type="button" class="rsvp-btn" data-value="No voy a poder">No voy a poder</button>
-          </div>
-          <p class="field-err" id="rsvpErr">Elegí una opción antes de enviar.</p>
-        </div>
-
-        <div class="field" id="countField" style="display:none;">
-          <label for="count">¿Cuántos van a venir (contándote)?</label>
-          <input id="count" type="number" min="1" max="20" placeholder="Ej: 2" />
-        </div>
-
         <button class="submit" id="sendBtn" type="submit">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
           Enviar mi saludo
@@ -251,9 +222,6 @@
   const GOOGLE_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSeqRdtUHMwAFm9lKSKqvGsoio629PH_dkWrpbz3b94PJOHw8g/formResponse';
   const ENTRY_NAME = 'entry.1647765068';
   const ENTRY_MESSAGE = 'entry.503922804';
-  const ENTRY_RSVP = 'entry.1308393965';
-  const ENTRY_RSVP_SENTINEL = 'entry.1308393965_sentinel';
-  const ENTRY_COUNT = 'entry.1080512851';
 
   const form = document.getElementById('form');
   const nameInput = document.getElementById('name');
@@ -261,34 +229,11 @@
   const confirm = document.getElementById('confirm');
   const sendBtn = document.getElementById('sendBtn');
 
-  const rsvpButtons = document.querySelectorAll('.rsvp-btn');
-  const countField = document.getElementById('countField');
-  const countInput = document.getElementById('count');
-  const rsvpErr = document.getElementById('rsvpErr');
-  let rsvpValue = '';
-
-  rsvpButtons.forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      rsvpButtons.forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      rsvpValue = btn.dataset.value;
-      rsvpErr.style.display = 'none';
-      const comes = rsvpValue === 'Sí, ahí estaré';
-      countField.style.display = comes ? 'block' : 'none';
-      if(!comes) countInput.value = '';
-    });
-  });
-
   form.addEventListener('submit', async (e)=>{
     e.preventDefault();
     const name = nameInput.value.trim();
     const message = msgInput.value.trim();
     if(!name || !message) return;
-    if(!rsvpValue){
-      rsvpErr.style.display = 'block';
-      rsvpErr.scrollIntoView({behavior:'smooth', block:'center'});
-      return;
-    }
 
     sendBtn.disabled = true;
     confirm.style.display = 'none';
@@ -297,11 +242,6 @@
       const body = new URLSearchParams();
       body.append(ENTRY_NAME, name);
       body.append(ENTRY_MESSAGE, message);
-      body.append(ENTRY_RSVP, rsvpValue);
-      body.append(ENTRY_RSVP_SENTINEL, '1');
-      if(rsvpValue === 'Sí, ahí estaré' && countInput.value){
-        body.append(ENTRY_COUNT, countInput.value);
-      }
 
       await fetch(GOOGLE_FORM_ACTION, {
         method: 'POST',
@@ -314,9 +254,6 @@
       confirm.style.color = 'var(--sage)';
       confirm.style.display = 'block';
       form.reset();
-      rsvpButtons.forEach(b=>b.classList.remove('active'));
-      rsvpValue = '';
-      countField.style.display = 'none';
     }catch(err){
       confirm.textContent = 'No se pudo enviar. Revisá tu conexión y probá de nuevo — no perdiste lo que escribiste.';
       confirm.style.color = 'var(--rose-deep)';
