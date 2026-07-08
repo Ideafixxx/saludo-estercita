@@ -251,6 +251,9 @@
   const GOOGLE_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSeqRdtUHMwAFm9lKSKqvGsoio629PH_dkWrpbz3b94PJOHw8g/formResponse';
   const ENTRY_NAME = 'entry.1647765068';
   const ENTRY_MESSAGE = 'entry.503922804';
+  const ENTRY_RSVP = 'entry.1308393965';
+  const ENTRY_RSVP_SENTINEL = 'entry.1308393965_sentinel';
+  const ENTRY_COUNT = 'entry.1080512851';
 
   const form = document.getElementById('form');
   const nameInput = document.getElementById('name');
@@ -287,19 +290,18 @@
       return;
     }
 
-    let asistencia = `Asistencia: ${rsvpValue}`;
-    if(rsvpValue === 'Sí, ahí estaré' && countInput.value){
-      asistencia += ` (${countInput.value} persona${countInput.value === '1' ? '' : 's'})`;
-    }
-    const fullMessage = `${message}\n\n[${asistencia}]`;
-
     sendBtn.disabled = true;
     confirm.style.display = 'none';
 
     try{
       const body = new URLSearchParams();
       body.append(ENTRY_NAME, name);
-      body.append(ENTRY_MESSAGE, fullMessage);
+      body.append(ENTRY_MESSAGE, message);
+      body.append(ENTRY_RSVP, rsvpValue);
+      body.append(ENTRY_RSVP_SENTINEL, '1');
+      if(rsvpValue === 'Sí, ahí estaré' && countInput.value){
+        body.append(ENTRY_COUNT, countInput.value);
+      }
 
       await fetch(GOOGLE_FORM_ACTION, {
         method: 'POST',
